@@ -36,7 +36,7 @@ export default {
     if(r.status)return reply({error:r.status});
     const id=r.html.match(/<steamID64>\s*(\d{17})\s*<\/steamID64>/)?.[1];
     if(!parseInput(id)||key.id&&id!==key.id)return reply({error:'profile'});
-    return reply({id,player:await publicPlayer(r.html,id)});
+    return reply({id,player:await publicPlayer(r.html,id,true)});
    }
    const r=await page(`https://store.steampowered.com/replay/${key.id}/${year}?l=english`);
    if(r.status)return reply({year,status:r.status});

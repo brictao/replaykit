@@ -137,13 +137,14 @@ async function picture(url,signal){
   return `data:${type};base64,${Buffer.concat(chunks).toString('base64')}`;
  }catch{return null}
 }
-export async function publicPlayer(xml,id){
+export async function publicPlayer(xml,id,clientFetch=false){
  const player={};
  if(xml.includes(`<steamID64>${id}</steamID64>`)){
   const field=key=>{const str=xml.match(new RegExp(`<${key}>([\\s\\S]*?)</${key}>`))?.[1]||'';return str.startsWith('<![CDATA[')?str.slice(9,-3):decode(str)};
   player.name=field('steamID').trim().replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,'').slice(0,80);
   const hash=field('avatarFull').match(/^https:\/\/avatars(?:\.[a-z0-9-]+)?\.steamstatic\.com\/(?:[\da-f]{2}\/)?([\da-f]{40})_full\.jpg$/i)?.[1];
-  if(hash)player.avatar=await picture(`https://avatars.fastly.steamstatic.com/${hash}_full.jpg`,AbortSignal.timeout(3800));
+  if(hash&&clientFetch)player.avatarHash=hash;
+  else if(hash)player.avatar=await picture(`https://avatars.fastly.steamstatic.com/${hash}_full.jpg`,AbortSignal.timeout(3800));
  }
  return player;
 }

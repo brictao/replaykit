@@ -20,6 +20,19 @@ async function decodeArt(uri){
  const img=new Image();img.src=uri;
  try{await img.decode();return img.naturalWidth&&img.naturalHeight?img:null}catch{return null}
 }
+async function cloudAvatar(player){
+ const hash=player?.avatarHash;
+ if(!/^[a-f0-9]{40}$/i.test(hash))return decodeArt(player?.avatar);
+ for(const host of ['avatars.fastly.steamstatic.com','avatars.steamstatic.com']){
+  try{
+   const res=await fetch(`https://${host}/${hash}_full.jpg`,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(4000)});
+   if(!res.ok)continue;
+   const blob=await res.blob();
+   if(blob.size<=850000&&/^image\/(jpeg|png|webp)$/.test(blob.type))return await createImageBitmap(blob);
+  }catch{}
+ }
+ return null;
+}
 async function loadArt(body){
  const imgs=await Promise.all(Object.entries(body.covers||{}).map(async ([key,uri])=>[key,await decodeArt(uri)]));
  covers=new Map(imgs.filter(([,image])=>image));
@@ -306,8 +319,8 @@ async function importData(source){
   if(body.error){message=body.error==='files'?invalidFile:body.error==='mixed'?()=>say('Use one account, one file per year.','请使用同一账号，每年一份文件。','請使用同一帳號，每年一份檔案。','同じアカウントで各年 1 件を選択してください。'):()=>tr(errors[body.error]||errors.network);return}
   if(!Array.isArray(body.reports))throw Error();
   if(staticSite){
-   const cache=new Map();await savedArt(body.reports,cache);
-   const avatar=await decodeArt(body.player?.avatar);
+   const cache=new Map();
+   const [avatar]=await Promise.all([cloudAvatar(body.player),savedArt(body.reports,cache)]);
    covers=cache;player={name:body.player?.name||'',avatar};
   }else await loadArt(body);
   reports=body.reports;importedSource=files?'saved':source;retryError='';$('#big img').removeAttribute('src');
