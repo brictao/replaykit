@@ -1,5 +1,5 @@
 // 浏览器仅复用文本解析器。Node.js 依赖只在本机服务启动时加载。
-const isNode=typeof process!=='undefined'&&!!process.versions?.node;
+const isNode=typeof process!=='undefined'&&process.release?.name==='node'&&typeof WebSocketPair==='undefined';
 const readFile=async url=>(await import('node:fs/promises')).readFile(url);
 const port=41739, host=`127.0.0.1:${port}`, origin=`http://${host}`;
 const years=[2022,2023,2024,2025,2026];
@@ -18,8 +18,8 @@ export function parseInput(s){
  const id=p.match(/^\/replay\/(\d{17})(?:\/20\d\d)?$/)?.[1];return id64(id)?{id}:null;
 }
 // 只读取固定域名的公开页面。登录跳转不跟随，响应内容不落盘。
-async function page(url){
- const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000),headers:{'accept-language':'en-US,en;q=0.9','user-agent':'ReplayKit/2.0 (local public Steam Replay viewer)'}});
+export async function page(url){
+ const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000),headers:{'accept-language':'en-US,en;q=0.9','user-agent':'ReplayKit/2.1 (+https://github.com/brictao/replaykit)'}});
  if(!r.ok){await r.body?.cancel();const login=/^(?:https:\/\/store\.steampowered\.com)?\/login[/?]/.test(r.headers.get('location')||'');return {status:login||r.status===404?'unavailable':r.status===429?'limited':'network'}}
  const chunks=[];let size=0;
  for await(const chunk of r.body){size+=chunk.length;if(size>8*1024*1024)throw Error('size');chunks.push(chunk)}
@@ -137,19 +137,21 @@ async function picture(url,signal){
   return `data:${type};base64,${Buffer.concat(chunks).toString('base64')}`;
  }catch{return null}
 }
-async function artwork(reports,profilePage,id){
- const covers={},jobs=[];
- const profile=await profilePage;
- // 资料请求不占用封面时间。
- const signal=AbortSignal.timeout(12000);
- const xml=profile?.html||'';
+export async function publicPlayer(xml,id){
  const player={};
  if(xml.includes(`<steamID64>${id}</steamID64>`)){
   const field=key=>{const str=xml.match(new RegExp(`<${key}>([\\s\\S]*?)</${key}>`))?.[1]||'';return str.startsWith('<![CDATA[')?str.slice(9,-3):decode(str)};
   player.name=field('steamID').trim().replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,'').slice(0,80);
   const hash=field('avatarFull').match(/^https:\/\/avatars(?:\.[a-z0-9-]+)?\.steamstatic\.com\/(?:[\da-f]{2}\/)?([\da-f]{40})_full\.jpg$/i)?.[1];
-  if(hash)jobs.push(async()=>{player.avatar=await picture(`https://avatars.fastly.steamstatic.com/${hash}_full.jpg`,signal)});
+  if(hash)player.avatar=await picture(`https://avatars.fastly.steamstatic.com/${hash}_full.jpg`,AbortSignal.timeout(3800));
  }
+ return player;
+}
+async function artwork(reports,profilePage,id){
+ const covers={},jobs=[];
+ const profile=await profilePage;
+ const playerTask=publicPlayer(profile?.html||'',id);
+ const signal=AbortSignal.timeout(12000);
  const artById=new Map();
  for(const game of reports.flatMap(r=>r.ranking||[])){
   const {appid,portrait,asset}=game;delete game.portrait;delete game.asset;
@@ -169,7 +171,7 @@ async function artwork(reports,profilePage,id){
   jobs.push(next);
  }
  await Promise.all(Array.from({length:4},async()=>{while(jobs.length&&!signal.aborted)await jobs.shift()()}));
- return {player,covers};
+ return {player:await playerTask,covers};
 }
 export async function lookup(input){
  const key=parseInput(input);if(!key)return {error:'invalid'};
@@ -189,6 +191,7 @@ async function handle(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
  const json=(data,code=200)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
  if(req.headers.host!==host)return json({},403);
+ if(req.method==='GET')req.url=req.url.split('?')[0];
  if(req.method==='GET'&&assets.has(req.url)){
   const data=await readFile(new URL(req.url==='/'?'index.html':req.url.slice(1),import.meta.url));res.writeHead(200,{'Content-Type':assets.get(req.url)+'; charset=utf-8'});return res.end(data)
  }

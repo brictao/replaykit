@@ -6,7 +6,9 @@ Create Steam Replay cards, a yearbook or a screenshot collage in English, 简体
 
 ## GitHub Pages
 
-Save the English version of a public Steam Replay for each year as HTML only (Ctrl+S or ⌘S), then select up to five HTML files together. Use the same Steam account, one file per year, 2022 to 2026. The parser expects the original embedded Replay data. Saved files stay in your browser. Game covers are requested directly from Steam's CDN by app ID. The screenshot editor processes images locally and also works with private reports.
+Paste a public Steam profile URL, Replay URL or SteamID64. The browser sends the profile name or numeric ID to ReplayKit’s Cloudflare Worker for public profile and yearly Steam lookups. No Steam credentials are needed. Private reports cannot be read. The Worker does not persist reports. The app fetches covers from Steam and renders posters in the browser.
+
+As a fallback, save the English version of a public Steam Replay for each year as HTML only (Ctrl+S or ⌘S), then select up to five HTML files together. Use the same Steam account, one file per year, 2022 to 2026. The parser expects the original embedded Replay data. Saved files stay in your browser. Game covers are requested directly from Steam's CDN by app ID. The screenshot editor processes images locally and also works with private reports.
 
 ## Local
 

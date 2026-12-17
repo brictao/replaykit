@@ -66,7 +66,8 @@ Close|关闭|關閉|閉じる
 Enlarged Steam Replay poster|放大的 Steam 海报|放大的 Steam 海報|拡大した Steam ポスター
 Make your poster|制作海报|製作海報|ポスターの作り方
 Open your Steam profile in a browser. Copy the full address after it opens, or use a shared Replay link with a numeric ID.|在浏览器打开 Steam 主页，复制完整网址，也可以用含数字 ID 的年报分享链接。|在瀏覽器開啟 Steam 個人檔案並複製完整網址，或使用含數字 ID 的回顧分享連結。|Steam プロフィールの完全な URL または数字 ID 付きのリプレイ共有 URL をコピーします。
-Generate checks each year from 2022 to 2026. The local app sends only the profile name or ID to Steam, without your cookies.|点击生成，逐年检查 2022 至 2026 年的年报。本地版只向 Steam 发送主页名称或 ID，不发送登录凭据。|按下產生，檢查 2022 至 2026 年的回顧。本機版只傳送個人檔案名稱或 ID 至 Steam，不傳送登入資訊。|作成を押すと 2022 年から 2026 年までを確認します。ローカル版はプロフィール名か ID のみを Steam に送り、Cookie は送りません。
+ReplayKit sends your profile name or ID to its lookup service to check public Steam reports from 2022 to 2026. No Steam cookies are sent.|ReplayKit 将主页名称或 ID 发给查询服务，读取 2022 至 2026 年的公开年报，不会发送 Steam 登录凭据。|ReplayKit 將個人檔案名稱或 ID 傳給查詢服務，讀取 2022 至 2026 年的公開回顧，不會傳送 Steam 登入資訊。|ReplayKit の検索サービスにプロフィール名か ID を送信し、2022 年から 2026 年までの公開リプレイを確認します。Steam の Cookie は送信しません。
+Import saved reports instead|改用已保存的年报文件|改用已儲存的回顧檔案|保存したリプレイを使う
 Open a public Steam Replay in English for each year you want.|打开每一年的公开 Steam 年报，页面语言选英语。|開啟每一年的公開 Steam 回顧，網頁語言選英文。|各年の公開 Steam リプレイを英語で開きます。
 Save each page with Ctrl+S or ⌘S as HTML only. Choose those files together here.|按 Ctrl+S 或 ⌘S，选择“仅 HTML”保存网页。回到这里，一次选中这些文件。|按 Ctrl+S 或 ⌘S，選「僅 HTML」儲存網頁。回到這裡一次選取這些檔案。|Ctrl+S または ⌘S で「HTML のみ」として保存し、ここでまとめて選びます。
 Choose years and a template. Uncheck Show avatar & name to hide your public identity in the PNG. Game artwork is fetched from Steam when available.|选择年份和模板。取消显示头像和昵称即可匿名导出。可用封面由 Steam 提供。|選擇年份和範本。取消顯示頭像與暱稱即可匿名匯出。封面由 Steam 提供。|年とテンプレートを選びます。匿名にするにはアバターと名前の表示をオフにします。表紙は Steam から取得します。

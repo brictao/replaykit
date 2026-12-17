@@ -290,30 +290,35 @@ let message=()=>'';
 function refresh(){
  msg.textContent=message();generate.textContent=pending?tr('Checking…'):tr('Make my cards')+' →';update();
 }
-function result(n,trouble){
+function result(n,trouble,files){
  if(!n)return trouble?tr(errors.network):say('No public reports found. Check Replay visibility or use screenshots.','没有公开年报，请检查可见性或使用截图。','找不到公開回顧，請確認公開設定或使用截圖。','公開リプレイがありません。公開設定を確認するかスクショを使ってください。');
- return say(`Imported ${n} public ${n===1?'report':'reports'}.`,`已导入 ${n} 份公开年报。`,`已匯入 ${n} 份公開回顧。`,`公開リプレイを ${n} 件読み込みました。`)+(trouble?say(' Some years failed. Try again later.','部分年份读取失败，请稍后重试。','部分年份讀取失敗，請稍後重試。','一部の年は後で再試行してください。'):!staticSite&&n<5?say(' Missing or private years skipped.','已跳过缺失或未公开的年份。','已略過缺少或未公開的年份。','非公開または未作成の年は除外しました。'):'');
+ return say(`Imported ${n} public ${n===1?'report':'reports'}.`,`已导入 ${n} 份公开年报。`,`已匯入 ${n} 份公開回顧。`,`公開リプレイを ${n} 件読み込みました。`)+(trouble?say(' Some years failed. Try again later.','部分年份读取失败，请稍后重试。','部分年份讀取失敗，請稍後重試。','一部の年は後で再試行してください。'):!files&&n<5?say(' Missing or private years skipped.','已跳过缺失或未公开的年份。','已略過缺少或未公開的年份。','非公開または未作成の年は除外しました。'):'');
 }
 const invalidFile=()=>say('Choose 1 to 5 public English Steam Replay HTML files (2022–2026, max 8 MB each).','请选择 1 至 5 份英文公开年报 HTML（2022 至 2026 年，每份最多 8 MB）。','請選擇 1 至 5 份英文公開回顧 HTML（2022 至 2026 年，每份最多 8 MB）。','英語の公開リプレイ HTML を 1～5 件選択してください（2022～2026 年、各 8 MB 以下）。');
 async function importData(source){
  if(pending||retrying)return;
  if(offline){$('#fileInfo').scrollIntoView({block:'center'});message=()=>tr('Open the local app to import your Steam link.');refresh();return}
  pending=true;generate.disabled=input.readOnly=$('#readPages').disabled=true;
- msg.dataset.ok='false';message=()=>staticSite?tr('Looking up public Steam reports…'):tr('Checking public reports from 2022 to 2026…');refresh();
+ const files=Array.isArray(source);
+ msg.dataset.ok='false';message=()=>files?tr('Looking up public Steam reports…'):tr('Checking public reports from 2022 to 2026…');refresh();
  try{
-  const body=staticSite?await savedReports(source):await requestReports(source);
+  const body=files?await savedReports(source):staticSite?await cloudReports(source):await requestReports(source);
   if(body.error){message=body.error==='files'?invalidFile:body.error==='mixed'?()=>say('Use one account, one file per year.','请使用同一账号，每年一份文件。','請使用同一帳號，每年一份檔案。','同じアカウントで各年 1 件を選択してください。'):()=>tr(errors[body.error]||errors.network);return}
   if(!Array.isArray(body.reports))throw Error();
-  if(staticSite){const cache=new Map();await savedArt(body.reports,cache);covers=cache;player={}}else await loadArt(body);
-  reports=body.reports;importedSource=staticSite?'saved':source;retryError='';$('#big img').removeAttribute('src');
+  if(staticSite){
+   const cache=new Map();await savedArt(body.reports,cache);
+   const avatar=await decodeArt(body.player?.avatar);
+   covers=cache;player={name:body.player?.name||'',avatar};
+  }else await loadArt(body);
+  reports=body.reports;importedSource=files?'saved':source;retryError='';$('#big img').removeAttribute('src');
   chosen=new Set(reports.filter(r=>r.status==='ok').map(r=>r.year));
   const n=chosen.size;msg.dataset.ok=String(n>0);
   const trouble=reports.some(r=>['network','limited','unsupported'].includes(r.status));
-  message=()=>result(n,trouble);
- }catch{message=staticSite?invalidFile:()=>tr('The local service did not respond. Start ReplayKit again and retry.')}
+  message=()=>result(n,trouble,files);
+ }catch{message=files?invalidFile:()=>tr(staticSite?errors.network:'The local service did not respond. Start ReplayKit again and retry.')}
  finally{pending=false;generate.disabled=input.readOnly=$('#readPages').disabled=false;refresh()}
 }
-$('#lookup').onsubmit=event=>{event.preventDefault();if(!staticSite)return importData(input.value.trim())};
+$('#lookup').onsubmit=event=>{event.preventDefault();return importData(input.value.trim())};
 $('#readPages').onclick=()=>$('#pages').click();
 $('#pages').onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length&&staticSite)return importData(files)};
 bindLanguage(refresh);

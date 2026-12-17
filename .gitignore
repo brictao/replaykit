@@ -8,3 +8,5 @@ DESIGN.md
 *.html
 !index.html
 node_modules/
+.wrangler/
+.dev.vars*
