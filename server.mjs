@@ -3,7 +3,7 @@ const isNode=typeof process!=='undefined'&&process.release?.name==='node'&&typeo
 const readFile=async url=>(await import('node:fs/promises')).readFile(url);
 const port=41739, host=`127.0.0.1:${port}`, origin=`http://${host}`;
 const years=[2022,2023,2024,2025,2026];
-const assets=new Map([['/','text/html'],['/index.html','text/html'],['/i18n.js','text/javascript'],['/saved.js','text/javascript'],['/generator.js','text/javascript'],['/stories.js','text/javascript'],['/generator.css','text/css']]);
+const assets=new Map([['/','text/html'],['/index.html','text/html'],['/i18n.js','text/javascript'],['/saved.js','text/javascript'],['/generator.js','text/javascript'],['/stories.js','text/javascript'],['/dna-copy.js','text/javascript'],['/story-copy.js','text/javascript'],['/insights.js','text/javascript'],['/generator.css','text/css']]);
 const id64=s=>/^76561\d{12}$/.test(s)&&BigInt(s)>76561197960265728n&&BigInt(s)<=76561202255233023n;
 export function parseInput(s){
  if(typeof s!=='string'||s.length>400)return null;

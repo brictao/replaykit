@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const data = [
- [46,155,21,11,'Orbit Run','Glass Tower','Tidepool'],[72,312,39,26,'Evergreen','Orbit Run','Harbor Lights'],[58,221,28,17,'City Circuit','Daybreak','Evergreen'],[93,403,47,42,'Northbound','Frostline','Last Train'],[81,286,35,29,'Ember Keep','Northbound','Starline']
+ [46,155,21,11,'Orbit Run','Glass Tower','Tidepool'],[72,312,39,26,'Evergreen','Orbit Run','Harbor Lights'],[58,221,28,17,'City Circuit','Daybreak','Evergreen'],[93,503,47,42,'Northbound','Frostline','Last Train'],[81,286,35,29,'Ember Keep','Northbound','Starline']
 ].map(([games,achievements,newGames,rare,...names],i)=>{
  const seconds=[248,350,310,480,415][i]*3600;
  const ranking=names.map((name,j)=>{const pct=[[23,18,12],[36,22,8],[31,21,10],[19,15,13],[42,19,8]][i][j];return {name,share:pct+'%',seconds:seconds*pct/100}});
@@ -103,6 +103,28 @@ function coverFor(game){
 const storyButtons=all('#stories button'),ratioButtons=all('#ratios button');
 storyButtons.forEach(b=>b.onclick=()=>{story=b.dataset.story;draw()});
 ratioButtons.forEach(b=>b.onclick=()=>{ratio=b.dataset.ratio;draw()});
+const picker=$('#moment'),nextMoment=$('#nextMoment'),tones=all('#tones button');
+let selected={},tone=0,sourceRows=null;
+picker.onchange=()=>{selected[story]=picker.value;draw()};
+nextMoment.onclick=()=>{picker.selectedIndex=(picker.selectedIndex+1)%picker.length;picker.onchange()};
+tones.forEach((b,i)=>b.onclick=()=>{tone=i;draw()});
+function chooseMoment(rows,info){
+ if(sourceRows!==reports){selected={};sourceRows=reports}
+ const options=ReplayInsights.matches(story,rows,info,duration);
+ $('#storyOptions').hidden=!options.length;
+ if(!options.length)return;
+ const chosen=options.find(o=>o.key===selected[story])||options[0];
+ const dna=story==='dna';
+ picker.setAttribute('aria-label',dna?say('Your gaming types','匹配的称号','符合的稱號','ゲームタイプ'):say('Your stories','匹配的故事','符合的故事','ストーリー'));
+ picker.replaceChildren(...options.map((o,i)=>new Option(`${i+1}/${options.length} · ${o.title}`,o.key)));
+ picker.value=selected[story]=chosen.key;
+ nextMoment.hidden=options.length<2;
+ nextMoment.textContent=dna?say('Next type','换个称号','換個稱號','次のタイプ'):say('Next story','换个故事','換個故事','次の話');
+ $('#tones').setAttribute('aria-label',say('Tone','文案风格','文案風格','文体'));
+ const labels=[say('Funny','幽默','幽默','ユーモア'),say('Heartfelt','感性','感性','しみじみ'),say('Stats','数据','數據','データ')];
+ tones.forEach((b,i)=>{b.textContent=labels[i];b.setAttribute('aria-pressed',i===tone)});
+ return {...chosen,line:chosen.lines[tone]};
+}
 function draw(){
  const rows=active(),n=rows.length,paper=mode===2,neon=mode===1;
  const info=ReplayStories.facts(rows);
@@ -124,7 +146,8 @@ function draw(){
  identity.disabled=!n||!(player.avatar||player.name);
  // 开关只对本卡实际能画出的素材生效，不改变用户在其他卡上的选择。
  const peakGame=info.best?.peak?.appid?info.games.find(x=>String(x.game.appid)===String(info.best.peak.appid))?.game:null;
- const featured=story==='dna'?info.leader?.g:peakGame;
+ const moment=chooseMoment(rows,info);
+ const featured=story==='dna'?moment?.game:peakGame;
  const useYearArt=story==='peak'&&!info.best?.peak?.appid;
  const yearArt=useYearArt?(info.best?.ranking||[]).filter(coverFor):[];
  const slots=book?rows.flatMap(r=>(r.ranking||[]).slice(0,3)):[];
@@ -145,7 +168,7 @@ function draw(){
  if(!book){
   const visible=identity.checked&&!identity.disabled;
   const image=g=>wall.checked?coverFor(g):null;
-  caption=ReplayStories.render({d,rows,story,info,mode,peakGame,yearArt,sample:demo(),player:visible?{name:player.name,avatar:demo()?examples[2].img:player.avatar}:{},image,crop,duration});
+  caption=ReplayStories.render({d,rows,story,info,moment,mode,peakGame,yearArt,sample:demo(),player:visible?{name:player.name,avatar:demo()?examples[2].img:player.avatar}:{},image,crop,duration});
   art.setAttribute('aria-label',caption);return;
  }
  caption=(demo()?tr('Sample')+': ':'')+say('My Steam yearbook: ','我的 Steam 年鉴：','我的 Steam 年鑑：','私の Steam 年鑑：')+rows.map(r=>r.year).join(', ')+(info.total?' · '+duration(info.total):'');
