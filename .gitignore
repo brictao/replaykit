@@ -1,0 +1,10 @@
+*.png
+*.jpg
+*.webp
+*.json
+.env*
+.DS_Store
+DESIGN.md
+*.html
+!index.html
+node_modules/
