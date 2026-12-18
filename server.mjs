@@ -3,7 +3,8 @@ const isNode=typeof process!=='undefined'&&process.release?.name==='node'&&typeo
 const readFile=async url=>(await import('node:fs/promises')).readFile(url);
 const port=41739, host=`127.0.0.1:${port}`, origin=`http://${host}`;
 const years=[2022,2023,2024,2025,2026];
-const assets=new Map([['/','text/html'],['/index.html','text/html'],['/i18n.js','text/javascript'],['/saved.js','text/javascript'],['/generator.js','text/javascript'],['/stories.js','text/javascript'],['/dna-copy.js','text/javascript'],['/story-copy.js','text/javascript'],['/insights.js','text/javascript'],['/generator.css','text/css']]);
+const assets=new Map([['/','text/html'],['/index.html','text/html'],['/i18n.js','text/javascript'],['/saved.js','text/javascript'],['/generator.js','text/javascript'],['/stories.js','text/javascript'],['/dna-copy.js','text/javascript'],['/story-copy.js','text/javascript'],['/insights.js','text/javascript'],['/generator.css','text/css'],
+ ['/favicon.svg','image/svg+xml'],['/replaykit-icon.png','image/png']]);
 const id64=s=>/^76561\d{12}$/.test(s)&&BigInt(s)>76561197960265728n&&BigInt(s)<=76561202255233023n;
 export function parseInput(s){
  if(typeof s!=='string'||s.length>400)return null;
@@ -194,7 +195,9 @@ async function handle(req,res){
  if(req.headers.host!==host)return json({},403);
  if(req.method==='GET')req.url=req.url.split('?')[0];
  if(req.method==='GET'&&assets.has(req.url)){
-  const data=await readFile(new URL(req.url==='/'?'index.html':req.url.slice(1),import.meta.url));res.writeHead(200,{'Content-Type':assets.get(req.url)+'; charset=utf-8'});return res.end(data)
+  const data=await readFile(new URL(req.url==='/'?'index.html':req.url.slice(1),import.meta.url));
+  const type=assets.get(req.url);
+  res.writeHead(200,{'Content-Type':type.startsWith('text/')?type+'; charset=utf-8':type});return res.end(data)
  }
  if(req.method!=='POST'||req.url!=='/api/replays')return json({},404);
  if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return json({},403);
